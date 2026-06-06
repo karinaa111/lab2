@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Аналіз звітів^^</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Unbounded:wght@400;700;900&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --border: #1e1e2e;
+    --accent: #7fff6e;
+    --accent2: #ff6e6e;
+    --accent3: #6eb4ff;
+    --text: #e2e2f0;
+    --muted: #555570;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    background-image: radial-gradient(ellipse at 20% 20%, #1a1a2e 0%, transparent 50%),
+                      radial-gradient(ellipse at 80% 80%, #0f1a0f 0%, transparent 50%);
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  header .label {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  header h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(22px, 5vw, 40px);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--text), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  header p { margin-top: 10px; color: var(--muted); font-size: 13px; }
+
+  .container { width: 100%; max-width: 820px; display: flex; flex-direction: column; gap: 20px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+
+  .card-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  textarea, input[type="file"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    padding: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  textarea { resize: vertical; min-height: 140px; }
+  textarea:focus, input[type="file"]:focus { border-color: var(--accent3); }
+
+  .file-label {
+    display: block;
+    margin-top: 14px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .btn {
+    margin-top: 16px;
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(127,255,110,0.25);
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .result-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .result-box.p1 { border-color: var(--accent); }
+  .result-box.p2 { border-color: var(--accent3); }
+
+  .result-box .num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 52px;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .result-box.p1 .num { color: var(--accent); }
+  .result-box.p2 .num { color: var(--accent3); }
+
+  .result-box .desc {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .status-bar b { color: var(--text); }
+
+  .report-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 360px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .report-list::-webkit-scrollbar { width: 4px; }
+  .report-list::-webkit-scrollbar-track { background: var(--bg); }
+  .report-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .report-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 12px;
+  }
+
+  .report-row .nums { flex: 1; }
+
+  .tag {
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .tag.safe { background: rgba(127,255,110,0.12); color: var(--accent); }
+  .tag.unsafe { background: rgba(255,110,110,0.12); color: var(--accent2); }
+  .tag.dampener { background: rgba(110,180,255,0.12); color: var(--accent3); }
+
+  .error {
+    background: rgba(255,110,110,0.1);
+    border: 1px solid var(--accent2);
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: var(--accent2);
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="label">Аналіз звітів^^</div>
+  <h1>Аналіз звітів безпеки</h1>
+  <p>Вставте дані або завантажте файл — Django порахує все!!!</p>
+</header>
+
+<div class="container">
+
+  <!-- Form -->
+  <div class="card">
+    <div class="card-title">Введення даних</div>
+
+    {% if form.errors %}
+      <div class="error">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.data_text }}
+      <span class="file-label">Або завантажте .txt файл</span>
+      {{ form.data_file }}
+      <button type="submit" class="btn">▶ Аналізувати</button>
+    </form>
+  </div>
+
+  {% if analyzed %}
+  <!-- Results -->
+  <div class="card">
+    <div class="card-title">Результати</div>
+    <div class="results-grid">
+      <div class="result-box p1">
+        <div class="num">{{ safe1 }}</div>
+        <div class="desc">Частина 1<br>Безпечні звіти</div>
+      </div>
+      <div class="result-box p2">
+        <div class="num">{{ safe2 }}</div>
+        <div class="desc">Частина 2<br>З демпфером</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Breakdown -->
+  <div class="card">
+    <div class="card-title">Деталі по кожному звіту</div>
+    <div class="status-bar">
+      <span>Всього: <b>{{ total }}</b></span>
+      <span style="color:var(--accent)">✔ Безпечні: <b>{{ safe1 }}</b></span>
+      <span style="color:var(--accent3)">⬡ З демпфером: <b>{{ dampener_count }}</b></span>
+      <span style="color:var(--accent2)">✘ Небезпечні: <b>{{ unsafe_count }}</b></span>
+    </div>
+    <div class="report-list">
+      {% for r in results %}
+      <div class="report-row">
+        <span class="nums">{{ r.levels }}</span>
+        <span class="tag {{ r.status }}">{{ r.label }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+</body>
+</html>
